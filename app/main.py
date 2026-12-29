@@ -6,7 +6,6 @@ from .schemas import SentimentRequest, SentimentResponse
 from .models import ModelManager
 from .exceptions import MLServiceError, ModelError, ValidationError
 from .middleware import log_requests, MetricsCollector, MetricsMiddleware
-import uuid
 
 app = FastAPI(
     title=settings.app_name,
@@ -105,9 +104,9 @@ app_model_loaded {int(request.app.state.model_loaded)}
 
 
 @app.post("/api/v1/analyze", response_model=SentimentResponse)
-async def analyze_sentiment(request: SentimentRequest) -> SentimentResponse:
+async def analyze_sentiment(request: SentimentRequest, http_request: Request) -> SentimentResponse:
     """Analyze sentiment of input text."""
-    request_id = str(uuid.uuid4())
+    request_id = http_request.state.request_id
     
     try:
         # Get the model
